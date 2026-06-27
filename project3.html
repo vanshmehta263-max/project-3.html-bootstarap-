@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Status-Hub</title>
+<style>
+
+  :root {
+    --bg:#0B0D10;
+    --panel: #14171C;
+    --panel-raised: #181C22;
+    --line: #232830;
+    --text: #E4E7EB;
+    --text-dim: #7A8694;
+    --text-faint: #4D5560;
+
+    --ok: #2ECC71;
+    --ok-dim: #1E5C3C;
+    --warn: #F5A623;
+    --warn-dim: #6B4A14;
+    --down: #E5484D;
+    --down-dim: #5C1F22;
+
+    --focus: #5B8DEF;
+
+    --font-display: "Inter", -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { color-scheme: dark; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    line-height: 1.5;
+    padding: 0 0 64px;
+    background-image:
+      radial-gradient(ellipse 900px 500px at 50% -10%, rgba(91,141,239,0.08), transparent);
+  }
+
+  a { color: var(--focus); }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  header.top {
+    border-bottom: 1px solid var(--line);
+    padding: 28px 0 24px;
+    margin-bottom: 32px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+  }
+
+  .brand span {
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .timestamp {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+  }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--ok);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 40px;
+  }
+
+  .pulse-dot {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .pulse-dot::before,
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  .pulse-dot::before {
+    box-shadow: 0 0 12px 2px rgba(46, 204, 113, 0.7);
+  }
+
+  .pulse-dot::after {
+    animation: pulse-ring 2.2s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+  }
+
+  @keyframes pulse-ring {
+    0%   { transform: scale(1);   opacity: 0.65; }
+    70%  { transform: scale(2.6); opacity: 0; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  .banner-text h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .banner-text p {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .banner.is-warn { border-left-color: var(--warn); }
+  .banner.is-warn .pulse-dot::before,
+  .banner.is-warn .pulse-dot::after { background: var(--warn); }
+  .banner.is-warn .pulse-dot::before { box-shadow: 0 0 12px 2px rgba(245, 166, 35, 0.7); }
+
+  .banner.is-down { border-left-color: var(--down); }
+  .banner.is-down .pulse-dot::before,
+  .banner.is-down .pulse-dot::after { background: var(--down); }
+  .banner.is-down .pulse-dot::before { box-shadow: 0 0 12px 2px rgba(229, 72, 77, 0.7); }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-head h2 {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 100px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pill-ok    { background: var(--ok-dim);   color: var(--ok); }
+  .pill-warn  { background: var(--warn-dim); color: var(--warn); }
+  .pill-down  { background: var(--down-dim); color: var(--down); }
+
+  .uptime-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 28px;
+  }
+
+  .uptime-strip i {
+    flex: 1 1 0;
+    height: 100%;
+    background: var(--ok);
+    border-radius: 1px;
+    opacity: 0.9;
+  }
+
+  .uptime-strip i.warn { background: var(--warn); }
+  .uptime-strip i.down { background: var(--down); }
+
+  .card-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .card-foot .uptime-pct {
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  /* ============ INCIDENT TIMELINE ============ */
+  .timeline {
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .timeline li {
+    background: var(--panel);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .timeline li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .incident-date {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-faint);
+    padding-top: 2px;
+  }
+
+  .incident-body h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .incident-body p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .badge-minor    { background: var(--warn-dim); color: var(--warn); }
+  .badge-major    { background: var(--down-dim); color: var(--down); }
+  .badge-resolved { background: var(--ok-dim);   color: var(--ok); }
+
+  footer.bottom {
+    margin-top: 48px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+
+    .timeline li {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .incident-date { padding-top: 0; }
+
+    .badge { justify-self: start; }
+
+    .brand-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot::after { animation: none; }
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <header class="top">
+      <div class="brand-row">
+        <div class="brand">Meridian <span>· Status</span></div>
+        <div class="timestamp">Last updated Jun 26, 2026 · 14:02 UTC</div>
+      </div>
+    </header>
+
+    <section class="banner" aria-label="Overall system status">
+      <div class="pulse-dot" aria-hidden="true"></div>
+      <div class="banner-text">
+        <h1>All Systems Operational</h1>
+        <p>Every monitored component is healthy. No active incidents.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="components-label">
+      <div class="section-label" id="components-label">Components</div>
+
+      <div class="grid">
+
+        <article class="card">
+          <div class="card-head">
+            <h2>API Gateway</h2>
+            <span class="pill pill-ok">Operational</span>
+          </div>
+          <div class="uptime-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i class="warn"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="card-foot">
+            <span>90-day history</span>
+            <span class="uptime-pct">99.97% uptime</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Web Dashboard</h2>
+            <span class="pill pill-ok">Operational</span>
+          </div>
+          <div class="uptime-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="card-foot">
+            <span>90-day history</span>
+            <span class="uptime-pct">100% uptime</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Authentication</h2>
+            <span class="pill pill-ok">Operational</span>
+          </div>
+          <div class="uptime-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i class="down"></i><i class="warn"></i><i class="warn"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="card-foot">
+            <span>90-day history</span>
+            <span class="uptime-pct">99.81% uptime</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Billing</h2>
+            <span class="pill pill-warn">Degraded</span>
+          </div>
+          <div class="uptime-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i class="warn"></i><i class="warn"></i><i class="warn"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="card-foot">
+            <span>90-day history</span>
+            <span class="uptime-pct">99.62% uptime</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Notifications</h2>
+            <span class="pill pill-ok">Operational</span>
+          </div>
+          <div class="uptime-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="card-foot">
+            <span>90-day history</span>
+            <span class="uptime-pct">100% uptime</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Search Index</h2>
+            <span class="pill pill-ok">Operational</span>
+          </div>
+          <div class="uptime-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i class="warn"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="card-foot">
+            <span>90-day history</span>
+            <span class="uptime-pct">99.94% uptime</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section aria-labelledby="incidents-label">
+      <div class="section-label" id="incidents-label">Incident history</div>
+
+      <ul class="timeline">
+
+        <li>
+          <span class="incident-date">Jun 18, 2026</span>
+          <div class="incident-body">
+            <h3>Elevated checkout latency</h3>
+            <p>Billing API responses slowed to 3–6s for roughly 40 minutes due to a downstream payment processor delay. No payments were lost.</p>
+          </div>
+          <span class="badge badge-resolved">Resolved</span>
+        </li>
+
+        <li>
+          <span class="incident-date">Jun 02, 2026</span>
+          <div class="incident-body">
+            <h3>Search results temporarily stale</h3>
+            <p>The search index lagged by up to 12 minutes after a reindex job stalled. New content briefly didn't appear in results.</p>
+          </div>
+          <span class="badge badge-minor">Minor</span>
+        </li>
+
+        <li>
+          <span class="incident-date">May 14, 2026</span>
+          <div class="incident-body">
+            <h3>Authentication outage</h3>
+            <p>Login and token refresh failed for all users for 22 minutes following a misconfigured certificate rotation.</p>
+          </div>
+          <span class="badge badge-major">Major</span>
+        </li>
+
+        <li>
+          <span class="incident-date">Apr 29, 2026</span>
+          <div class="incident-body">
+            <h3>Billing report delays</h3>
+            <p>Monthly invoice generation ran several hours behind schedule. No invoices were missed or duplicated.</p>
+          </div>
+          <span class="badge badge-resolved">Resolved</span>
+        </li>
+
+      </ul>
+    </section>
+
+    <footer class="bottom">
+      Meridian Status · Updates post automatically when components change state
+    </footer>
+
+  </div>
+
+</body>
+</html>
